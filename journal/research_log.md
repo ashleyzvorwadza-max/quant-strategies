@@ -78,3 +78,58 @@ The critic reran the published code and wrote its own version. Every number matc
 
 Also not disclosed above: we measure Sharpe and worst drop on daily returns, the paper works with monthly data. On monthly returns the
 critic gets Sharpe 0.366 vs 0.319 and worst drop -12.23% vs -45.91%. From 2016 the rule still trails, 0.406 vs 0.462.
+
+## 002 AQR time series momentum (persistent run 1)
+
+### Pre-registration (2026-12-28, before the rebuilt code exists or runs)
+
+**Source.** Moskowitz, Ooi, Pedersen (2012), "Time Series Momentum", Journal of Financial Economics 104, 228-250. Read in full text from
+the authors' NYU page. Rules are cited by section and equation in our own words; the paper is copyrighted, so its sentences are not copied here.
+
+**RESEARCH.md does not exist in this repo.** The pass marks and the verdict format below are therefore ours, set before any run.
+
+**The locked months are not clean for this idea.** Earlier the same day the repo's original script was run to 2026-12-28 (Sharpe 0.23 at its
+defaults, 0.14 at 10 bps with a one-day delay, 2009-2026). Those totals include the locked months. The split was never looked at on its own.
+
+**Line by line: the paper against `strategies/aqr-tsmom/strategy.py`**
+
+| # | paper | the repo's script | action |
+|---|---|---|---|
+| D1 | Sec. 2.1: 58 futures and forwards in four asset classes | 16 US ETFs | cannot fix, disclosed |
+| D2 | Sec. 3.2 and eq. 5: the signal is the sign of the past 12-month EXCESS return | sign of the TOTAL return, so cash-like gains count as a trend | fix: subtract the T-bill return |
+| D3 | Sec. 2.1 and eq. 5: profits are excess returns | total returns, no charge for borrowing on longs and no interest on short proceeds | fix: excess returns throughout |
+| D4 | Sec. 2.4, eq. 1: exponentially weighted variance around the weighted mean, centre of mass 60 days, times 261 | same formula, on total returns | formula kept, excess returns used |
+| D5 | Sec. 4.1: size is 40% / volatility, no cap | capped at 10x per instrument | fix: cap removed, times it would have bound are printed |
+| D6 | eq. 5 and the formula after it: equal average over the instruments available that month | same | keep |
+| D7 | Sec. 3.2: monthly returns, month end to month end | looks back to the same calendar DAY a year ago, which can miss the month end | fix: month-end prices |
+| D8 | Whole months only | treats the latest day of an unfinished month as a month end | fix: finished months only |
+| D9 | Sample 1985-2009, includes 2008 | starts in 2009, just after the rule's best-known year | fix: start 2007 |
+| D10 | Results are before costs | 5 bps per side | house rule: 10 bps per side |
+| D11 | Trades at the same close the signal uses | same | house rule: trade at the NEXT day's close |
+
+On the 40% target the paper itself says: "The choice of 40% is inconsequential" (Sec. 4.1). The vol-target attack checks that.
+
+**Data.** Yahoo adjusted closes; Ken French daily RF. Classes: equity SPY EFA EEM IWM; bonds TLT IEF; commodities GLD SLV USO UNG DBA;
+currencies FXE FXY FXB FXA FXC. An instrument joins once it has 12 months of month-end history, for every look-back tested.
+
+**Months.** Development 2007-01-01 (first month all four classes have a signal) to 2024-12-31. Locked 2025-01-01 to 2026-11-30.
+
+**Not charged, so real results would be worse:** borrowing above the T-bill rate, ETF short-borrow fees, taxes.
+
+**Statistics.** CAGR, vol, Sharpe and worst drop on daily excess returns. t-stat on monthly excess returns, Newey-West, 6 lags.
+"Base" = 12 months, 40%, 10 bps, next-day close. Passive = the same sizing, always long (the paper's own comparison, Sec. 4.1).
+
+| # | test | pass mark |
+|---|---|---|
+| T1 | Base against luck | t-stat at least 2.0 |
+| T2 | Base against passive | higher Sharpe |
+| A1 | Look-backs 1, 3, 6, 9, 12 months | all five Sharpes above 0, and 9 months at least 50% of base |
+| A2 | Vol targets 20%, 40%, 60% | each Sharpe at least 80% of base |
+| A3 | Costs doubled to 20 bps | Sharpe at least 75% of base |
+| A4 | Each asset class removed in turn | each Sharpe at least 50% of base |
+| A5 | Every signal one more day late | Sharpe at least 80% of base |
+
+If the base Sharpe is not above 0, A2 to A5 fail. 2008, 2020 and 2022 are reported on their own lines and decide nothing.
+
+**Decision.** Any failure = KILL and the locked months stay shut. If all pass, open them once: Sharpe must be above 0 and above passive.
+Verdict line: `VERDICT | AQR time series momentum | KILL or PAPER | key numbers`.
