@@ -177,3 +177,33 @@ The rule still pays in long, one-directional crises: 2008, 2020 and 2022 were th
 nothing, with a Sharpe of 0.104 and 0.30% a year above cash, and from 2016 to 2024 the Sharpe was 0.100 against 0.434 from 2007 to 2015.
 On these 16 ETFs, after costs, the edge is not shown to be different from luck (t = 1.33), which says nothing certain about the paper's
 58 futures, where the markets are more varied and borrowing is cheaper.
+
+### Run 2 (2026-12-28), after the critic's review. Verdict unchanged: KILL, 5 of 7 passed.
+
+**Bug the critic found.** When a look-back return is exactly zero (price unchanged, T-bills paying 0), rounding noise chose a full-size long
+or short. A return within 1e-9 of zero now counts as no signal. This is the only code change, made after seeing run 1's results.
+Because of the bug, two run 1 rows (1 and 3 months) did not reproduce on the critic's fresh download. Every other number did.
+
+| | run 1 | run 2 |
+|---|---|---|
+| Base: CAGR / Sharpe / MaxDD / t | 3.42% / 0.276 / -32.47% / 1.33 | 3.39% / 0.274 / -32.47% / 1.32 |
+| Look-backs 1 / 3 / 6 / 9 months, Sharpe | -0.266 / 0.012 / 0.354 / 0.291 | -0.266 / 0.014 / 0.354 / 0.290 |
+| Vol targets 20% / 60%, Sharpe | 0.278 / 0.273 | 0.277 / 0.272 |
+| Costs doubled / one more day late, Sharpe | 0.211 / 0.261 | 0.209 / 0.259 |
+| Without equity / bonds / commodities / currencies, Sharpe | 0.225 / 0.245 / 0.270 / 0.290 | 0.223 / 0.244 / 0.270 / 0.288 |
+| Without 2008, 2020, 2022: CAGR / Sharpe | 0.30% / 0.104 | 0.27% / 0.102 |
+| 2007-2015 / 2016-2024, Sharpe | 0.434 / 0.100 | 0.431 / 0.100 |
+
+Passive and the 2008, 2020 and 2022 lines did not change. Runs of `strategy.py` so far: 2. Locked months NOT opened.
+
+**Corrections to the text above**
+
+1. 2020 was not a "long, one-directional crisis". March 2020 alone made +20.9%; the other eleven months lost 5.9%. The rule also did well
+   in 2013 and 2015, which were not crises, and removing three of the five best years will make any strategy look poor.
+2. "Borrowing is cheaper" for futures had no number or source behind it. Treat it as opinion.
+3. The test is weak: by the critic's estimate, 18 years has about a 38% chance of reaching t = 2 if the true Sharpe is 0.4. KILL means
+   not shown to work here, not shown to be worthless. The lead over passive is not significant either (critic: t = 0.74).
+4. The development months were not fresh either: the earlier 2009-2026 run of the original script covered most of them.
+5. Two departures missing from the table: we use daily returns for Sharpe and drawdown where the paper uses monthly (monthly Sharpe 0.279,
+   critic, run 1 code), and the diversified passive comparison is in Sec. 4.3 and Fig. 3, not Sec. 4.1.
+6. Short-borrow fees could matter. With the critic's example fee of 1% a year on shorts, the Sharpe falls to 0.191 (run 1 code).
