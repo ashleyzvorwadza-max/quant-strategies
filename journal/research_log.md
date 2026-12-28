@@ -66,3 +66,15 @@ the rule must again beat the benchmark's Sharpe with a smaller worst drop. Even 
 The much smaller drop is real in these years, but the return per unit of risk is no better than always holding the funds: the gap is
 0.027 and could easily be luck (p = 0.469). The advantage comes from 2008; since 2016 the rule has done worse than the benchmark.
 No setting was changed after seeing results. Runs so far: 1.
+
+### Correction after the critic's review (2026-12-28). Verdict unchanged: KILL.
+
+The critic reran the published code and wrote its own version. Every number matched. Two sentences in the verdict above were not supported as written:
+
+1. "The advantage comes from 2008" had no computed number behind it. The critic computed it: without calendar 2008 the Sharpe is
+   0.377 for the rule vs 0.483 for the benchmark. In 2008 the rule returned -3.31% and the benchmark -28.22%. The claim holds.
+2. "No better than always holding the funds" was too strong. p = 0.469 means NOT SHOWN to be better. The standard error of the Sharpe gap
+   is about 0.18, so 17 years of data can only detect a large gap.
+
+Also not disclosed above: we measure Sharpe and worst drop on daily returns, the paper works with monthly data. On monthly returns the
+critic gets Sharpe 0.366 vs 0.319 and worst drop -12.23% vs -45.91%. From 2016 the rule still trails, 0.406 vs 0.462.
