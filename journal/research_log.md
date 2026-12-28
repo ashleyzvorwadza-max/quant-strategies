@@ -41,3 +41,28 @@ Yahoo can revise adjusted prices slightly, so a rerun may differ in the last pri
 
 **Decision.** Any failure = KILL, and the locked months are not opened. If all pass, the locked months are opened once and
 the rule must again beat the benchmark's Sharpe with a smaller worst drop. Even then the verdict is PAPER, never live.
+
+### Run 1 (2026-12-28), development months, code at commit c939ff1
+
+`python research/faber-sma10/backtest.py`: 2007-08-01 to 2024-12-31, 4,385 days, 10 bps per side, traded the day after the signal.
+
+| | CAGR | Vol | Sharpe | MaxDD | Turnover a year |
+|---|---|---|---|---|---|
+| Faber 10-month rule | 3.54% | 8.21% | 0.321 | -15.17% | 2.11x |
+| Benchmark, always hold all five | 4.61% | 15.35% | 0.294 | -49.25% | 0.33x |
+
+| # | result | numbers |
+|---|---|---|
+| A1 | PASS | Sharpe 0.321 vs 0.294 |
+| A2 | PASS | worst drop -15.17% vs -49.25% |
+| A3 | PASS | one more day late 0.351, needed 0.257 |
+| A4 | PASS | double costs 0.296 vs 0.292 |
+| A5 | **FAIL** | 8m 0.328, 9m 0.395, 11m 0.275 (below 0.294), 12m 0.343 |
+| A6 | **FAIL** | to 2015: 0.278 vs 0.189. From 2016: 0.384 vs 0.450 |
+| A7 | **FAIL** | p = 0.469 |
+
+### Verdict: KILL (4 of 7 attacks passed). Locked months NOT opened.
+
+The much smaller drop is real in these years, but the return per unit of risk is no better than always holding the funds: the gap is
+0.027 and could easily be luck (p = 0.469). The advantage comes from 2008; since 2016 the rule has done worse than the benchmark.
+No setting was changed after seeing results. Runs so far: 1.
