@@ -133,3 +133,47 @@ If the base Sharpe is not above 0, A2 to A5 fail. 2008, 2020 and 2022 are report
 
 **Decision.** Any failure = KILL and the locked months stay shut. If all pass, open them once: Sharpe must be above 0 and above passive.
 Verdict line: `VERDICT | AQR time series momentum | KILL or PAPER | key numbers`.
+
+### Run 1 (2026-12-28), code at commit b0c937e, development months 2007-01-03 to 2024-12-31
+
+Excess returns, 10 bps per side, traded at the next day's close. 4,530 days, 8 to 16 instruments, average gross exposure 3.21x
+(max 5.07x), turnover 11.8x a year. The old 10x cap would have bound 10 times.
+
+| | CAGR | Vol | Sharpe | MaxDD | t-stat |
+|---|---|---|---|---|---|
+| TSMOM base | 3.42% | 18.16% | 0.276 | -32.47% | 1.33 |
+| Passive long, same sizing | -3.14% | 22.02% | -0.034 | -69.85% | -0.12 |
+| 2008 (annualised) | 25.38% | 25.29% | 1.020 | -16.92% | |
+| 2020 (annualised) | 13.63% | 19.51% | 0.751 | -19.36% | |
+| 2022 (annualised) | 22.68% | 21.54% | 1.057 | -19.67% | |
+| Info: before costs | 4.64% | 18.16% | 0.341 | -29.88% | 1.65 |
+| Info: same-close trading | 4.60% | 18.17% | 0.339 | -30.47% | 1.64 |
+| Info: same close, before costs | 5.81% | 18.16% | 0.402 | -29.77% | 1.96 |
+
+| test | variant | CAGR | Sharpe | MaxDD | t-stat | result |
+|---|---|---|---|---|---|---|
+| T1 | base, needs t of 2.0 | 3.42% | 0.276 | -32.47% | 1.33 | **FAIL** |
+| T2 | against passive -0.034 | | 0.276 | | | PASS |
+| A1 | 1 month | -6.34% | -0.266 | -75.37% | -1.20 | **FAIL** |
+| | 3 months | -1.54% | 0.012 | -57.39% | 0.05 | |
+| | 6 months | 4.81% | 0.354 | -39.72% | 1.58 | |
+| | 9 months | 3.63% | 0.291 | -42.08% | 1.34 | |
+| A2 | target 20% | 2.14% | 0.278 | -17.15% | 1.36 | PASS |
+| | target 60% | 3.79% | 0.273 | -45.93% | 1.29 | |
+| A3 | costs doubled | 2.21% | 0.211 | -35.27% | 1.00 | PASS |
+| A4 | without equity | 2.48% | 0.225 | -46.86% | 0.98 | PASS |
+| | without bonds | 2.93% | 0.245 | -38.06% | 1.19 | |
+| | without commodities | 3.55% | 0.270 | -42.23% | 1.27 | |
+| | without currencies | 3.78% | 0.290 | -33.19% | 1.40 | |
+| A5 | one more day late | 3.14% | 0.261 | -37.08% | 1.21 | PASS |
+
+**VERDICT | AQR time series momentum | KILL | Sharpe 0.276, t 1.33, MaxDD -32.47%, 5 of 7 passed**
+
+Locked months NOT opened. No setting was changed after seeing results. Runs of `strategy.py` so far: 1.
+
+### Why (numbers from `describe.py`, written after run 1, deciding nothing)
+
+The rule still pays in long, one-directional crises: 2008, 2020 and 2022 were three of its better years. Outside them it has earned almost
+nothing, with a Sharpe of 0.104 and 0.30% a year above cash, and from 2016 to 2024 the Sharpe was 0.100 against 0.434 from 2007 to 2015.
+On these 16 ETFs, after costs, the edge is not shown to be different from luck (t = 1.33), which says nothing certain about the paper's
+58 futures, where the markets are more varied and borrowing is cheaper.
